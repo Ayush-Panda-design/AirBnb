@@ -1,11 +1,12 @@
 import { useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { motion } from "framer-motion"
-import { Globe, Heart, Menu, Search, User } from "lucide-react"
+import { Compass, Globe, Heart, Menu, Search, User } from "lucide-react"
 import { Button } from "./ui/button"
 import { Badge } from "./ui/badge"
 import SearchModal from "./SearchModal"
 import { useSearch } from "../context/SearchContext"
+import { useSession } from "../context/SessionContext"
 import { useWishlist } from "../context/WishlistContext"
 
 export default function Navbar() {
@@ -13,6 +14,7 @@ export default function Navbar() {
   const [searchOpen, setSearchOpen] = useState(false)
   const { filters } = useSearch()
   const { wishlist } = useWishlist()
+  const { user, csrfToken } = useSession()
   const navigate = useNavigate()
   const location = useLocation()
   const isHome = location.pathname === "/"
@@ -28,16 +30,11 @@ export default function Navbar() {
       <header className="sticky top-0 z-50 border-b border-gray-200/80 bg-white/80 backdrop-blur-xl">
         <div className="mx-auto flex max-w-[1760px] items-center justify-between gap-4 px-6 py-4 lg:px-10">
           <Link to="/" className="flex shrink-0 items-center gap-1.5 text-airbnb">
-            <motion.svg
-              whileHover={{ rotate: -8, scale: 1.05 }}
-              viewBox="0 0 32 32"
-              className="h-8 w-8 fill-current"
-              aria-hidden="true"
-            >
-              <path d="M16 1c2 0 3.5.8 4.7 2.1 2.4 2.6 2.2 6.6-.4 10.3L16 19.3l-4.3-5.9C9.1 9.7 8.9 5.7 11.3 3.1 12.5 1.8 14 1 16 1zm0 2.2c-1.2 0-2.1.5-2.9 1.3-1.7 1.8-1.6 4.6.4 7.4L16 15.5l2.5-3.6c2-2.8 2.1-5.6.4-7.4-.8-.8-1.7-1.3-2.9-1.3zM8.5 14.8c1.1 0 2.3.4 3.5 1.1L16 19.3l4-3.4c1.2-.7 2.4-1.1 3.5-1.1 3.3 0 6 2.7 6 6s-2.7 6-6 6c-1.1 0-2.3-.4-3.5-1.1L16 22.3l-4 3.4c-1.2.7-2.4 1.1-3.5 1.1-3.3 0-6-2.7-6-6s2.7-6 6-6zm0 2.2c-2.1 0-3.8 1.7-3.8 3.8s1.7 3.8 3.8 3.8c.7 0 1.4-.2 2.1-.7L14.2 21l-3.6-3c-.7-.5-1.4-.7-2.1-.7zm15 0c-.7 0-1.4.2-2.1.7L17.8 21l3.6 3c.7.5 1.4.7 2.1.7 2.1 0 3.8-1.7 3.8-3.8s-1.7-3.8-3.8-3.8z" />
-            </motion.svg>
+            <motion.span whileHover={{ rotate: -8, scale: 1.05 }}>
+              <Compass className="h-8 w-8" aria-hidden="true" />
+            </motion.span>
             <span className="hidden text-xl font-bold tracking-tight md:inline">
-              airbnb
+              Wanderlust
             </span>
           </Link>
 
@@ -63,9 +60,11 @@ export default function Navbar() {
             <Button
               variant="ghost"
               className="hidden rounded-full lg:inline-flex"
-              onClick={() => navigate("/")}
+              asChild
             >
-              Airbnb your home
+              <a href={user?.isHost ? "/host/dashboard" : "/host/register"}>
+                {user?.isHost ? "Host dashboard" : "Become a host"}
+              </a>
             </Button>
 
             <Button
@@ -94,9 +93,13 @@ export default function Navbar() {
                 aria-label="User menu"
               >
                 <Menu className="h-4 w-4" />
-                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-gray-500 to-gray-700 text-white">
-                  <User className="h-4 w-4" />
-                </span>
+                {user ? (
+                  <img src={user.image} alt="" className="h-8 w-8 rounded-full bg-gray-100 object-cover" />
+                ) : (
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-gray-500 to-gray-700 text-white">
+                    <User className="h-4 w-4" />
+                  </span>
+                )}
               </button>
 
               {menuOpen && (
@@ -110,12 +113,23 @@ export default function Navbar() {
                     animate={{ opacity: 1, y: 0 }}
                     className="absolute right-0 z-50 mt-2 w-60 overflow-hidden rounded-xl border border-gray-200 bg-white py-2 shadow-xl"
                   >
-                    <button className="block w-full px-4 py-3 text-left text-sm font-semibold hover:bg-gray-50">
-                      Sign up
-                    </button>
-                    <button className="block w-full px-4 py-3 text-left text-sm hover:bg-gray-50">
-                      Log in
-                    </button>
+                    {user ? (
+                      <>
+                        <p className="truncate px-4 py-3 text-sm font-semibold">{user.name}</p>
+                        <MenuLink href="/bookings">Your bookings</MenuLink>
+                        <MenuLink href="/profile">Your profile</MenuLink>
+                        <MenuLink href={user.isHost ? "/host/dashboard" : "/host/register"}>
+                          {user.isHost ? "Host dashboard" : "Become a host"}
+                        </MenuLink>
+                      </>
+                    ) : (
+                      <>
+                        <MenuLink href="/register" className="font-semibold">
+                          Sign up
+                        </MenuLink>
+                        <MenuLink href="/login">Log in</MenuLink>
+                      </>
+                    )}
                     <div className="my-2 border-t border-gray-200" />
                     <button
                       className="block w-full px-4 py-3 text-left text-sm hover:bg-gray-50"
@@ -126,9 +140,15 @@ export default function Navbar() {
                     >
                       Wishlists
                     </button>
-                    <button className="block w-full px-4 py-3 text-left text-sm hover:bg-gray-50">
-                      Help Center
-                    </button>
+                    <MenuLink href="/help">Help Center</MenuLink>
+                    {user && (
+                      <form method="POST" action="/logout">
+                        <input type="hidden" name="_csrf" value={csrfToken} />
+                        <button className="block w-full px-4 py-3 text-left text-sm hover:bg-gray-50">
+                          Log out
+                        </button>
+                      </form>
+                    )}
                   </motion.div>
                 </>
               )}
@@ -153,5 +173,14 @@ export default function Navbar() {
 
       <SearchModal open={searchOpen} onOpenChange={setSearchOpen} />
     </>
+  )
+}
+
+// These pages belong to the backend, so they are ordinary links
+function MenuLink({ href, className = "", children }) {
+  return (
+    <a href={href} className={`block w-full px-4 py-3 text-left text-sm hover:bg-gray-50 ${className}`}>
+      {children}
+    </a>
   )
 }

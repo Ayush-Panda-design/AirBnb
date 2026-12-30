@@ -5,7 +5,7 @@ const SearchContext = createContext(null)
 const defaultFilters = {
   query: "",
   category: "All",
-  priceRange: [0, 10000],
+  priceRange: null, // every price
   guests: 1,
   checkIn: "",
   checkOut: "",

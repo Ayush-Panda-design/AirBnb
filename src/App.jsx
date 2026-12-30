@@ -8,11 +8,13 @@ import ListingDetail from "./pages/ListingDetail"
 import Wishlist from "./pages/Wishlist"
 import { WishlistProvider } from "./context/WishlistContext"
 import { SearchProvider } from "./context/SearchContext"
+import { SessionProvider } from "./context/SessionContext"
 
 export default function App() {
   const location = useLocation()
 
   return (
+    <SessionProvider>
     <WishlistProvider>
       <SearchProvider>
         <div className="flex min-h-screen flex-col">
@@ -39,5 +41,6 @@ export default function App() {
         </div>
       </SearchProvider>
     </WishlistProvider>
+    </SessionProvider>
   )
 }

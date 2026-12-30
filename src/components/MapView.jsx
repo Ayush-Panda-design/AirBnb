@@ -48,10 +48,12 @@ export default function MapView({ listings }) {
                     <p className="line-clamp-1 text-xs font-semibold">
                       {listing.location}
                     </p>
-                    <span className="flex items-center gap-0.5 text-xs">
-                      <Star className="h-3 w-3 fill-current" />
-                      {listing.rating}
-                    </span>
+                    {listing.reviews > 0 && (
+                      <span className="flex items-center gap-0.5 text-xs">
+                        <Star className="h-3 w-3 fill-current" />
+                        {listing.rating}
+                      </span>
+                    )}
                   </div>
                   <p className="mt-1 text-xs font-semibold text-airbnb">
                     {formatPrice(listing.price)}

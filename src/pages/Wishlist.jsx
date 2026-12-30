@@ -3,12 +3,13 @@ import { motion } from "framer-motion"
 import { Heart } from "lucide-react"
 import ListingCard from "../components/ListingCard"
 import { Button } from "../components/ui/button"
-import { listings } from "../data/listings"
 import { useWishlist } from "../context/WishlistContext"
+import { useApi } from "../lib/api"
 
 export default function Wishlist() {
   const { wishlist, clearWishlist } = useWishlist()
-  const savedListings = listings.filter((listing) =>
+  const { data, error } = useApi(`/api/listings/saved?ids=${wishlist.join(",")}`)
+  const savedListings = (data?.listings || []).filter((listing) =>
     wishlist.includes(listing.id),
   )
 
@@ -24,8 +25,11 @@ export default function Wishlist() {
             Wishlists
           </motion.h1>
           <p className="mt-2 text-gray-500">
-            {savedListings.length} saved stay
-            {savedListings.length === 1 ? "" : "s"}
+            {error
+              ? error.message
+              : data
+                ? `${savedListings.length} saved stay${savedListings.length === 1 ? "" : "s"}`
+                : "Loading your saved stays…"}
           </p>
         </div>
         {savedListings.length > 0 && (
@@ -35,7 +39,7 @@ export default function Wishlist() {
         )}
       </div>
 
-      {savedListings.length === 0 ? (
+      {savedListings.length === 0 && wishlist.length > 0 && !data ? null : savedListings.length === 0 ? (
         <div className="flex min-h-[45vh] flex-col items-center justify-center rounded-3xl border border-dashed border-gray-300 bg-gradient-to-b from-white to-rose-50 text-center">
           <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-airbnb/10 text-airbnb">
             <Heart className="h-7 w-7" />

@@ -118,10 +118,14 @@ export default function ListingCard({ listing, index = 0 }) {
             </p>
           </div>
 
-          <div className="flex shrink-0 items-center gap-1 text-[15px]">
-            <Star className="h-3.5 w-3.5 fill-current" />
-            <span>{listing.rating}</span>
-          </div>
+          {listing.reviews > 0 && (
+            <div className="flex shrink-0 items-center gap-1 text-[15px]">
+              <Star className="h-3.5 w-3.5 fill-current" />
+              <span>
+                {listing.rating} ({listing.reviews})
+              </span>
+            </div>
+          )}
         </div>
       </Link>
     </AnimatedCard>

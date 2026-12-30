@@ -6,7 +6,8 @@ export function WishlistProvider({ children }) {
   const [wishlist, setWishlist] = useState(() => {
     try {
       const saved = localStorage.getItem("airbnb-wishlist")
-      return saved ? JSON.parse(saved) : []
+      // Leaves out the numbers of the old sample listings
+      return saved ? JSON.parse(saved).filter((id) => /^[0-9a-f]{24}$/.test(id)) : []
     } catch {
       return []
     }

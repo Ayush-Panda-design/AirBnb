@@ -5,7 +5,6 @@ import {
   Castle,
   Mountain,
   Palmtree,
-  Snowflake,
   TentTree,
   Trees,
   Waves,
@@ -21,22 +20,24 @@ import { Button } from "./ui/button"
 import { Tabs, TabsList, TabsTrigger } from "./ui/tabs"
 import { useSearch } from "../context/SearchContext"
 
+// The names that the backend uses
 const categoryIcons = {
+  Apartment: Building2,
   Beach: Waves,
-  Cabins: Home,
-  "Amazing views": Eye,
-  Countryside: Trees,
-  Luxury: Gem,
-  Tropical: Palmtree,
+  Cabin: Home,
   City: Building2,
-  Mountains: Mountain,
-  Lakefront: Waves,
-  Castles: Castle,
-  Treehouses: TentTree,
-  "Ski-in/out": Snowflake,
+  Countryside: Trees,
+  Historic: Castle,
+  Island: Palmtree,
+  Lake: Waves,
+  Luxury: Gem,
+  Mountain: Mountain,
+  Nature: TentTree,
+  View: Eye,
+  Villa: Home,
 }
 
-export default function Categories({ categories }) {
+export default function Categories({ categories, prices }) {
   const { filters, updateFilter } = useSearch()
   const [filterOpen, setFilterOpen] = useState(false)
 
@@ -52,7 +53,7 @@ export default function Categories({ categories }) {
               label="All"
             />
 
-            {categories.map((category) => {
+            {categories.map(({ value: category, label }) => {
               const Icon = categoryIcons[category] || Home
               return (
                 <CategoryButton
@@ -60,7 +61,7 @@ export default function Categories({ categories }) {
                   active={filters.category === category}
                   onClick={() => updateFilter("category", category)}
                   icon={Icon}
-                  label={category}
+                  label={label}
                 />
               )
             })}
@@ -107,7 +108,7 @@ export default function Categories({ categories }) {
         </div>
       </div>
 
-      <FilterPanel open={filterOpen} onOpenChange={setFilterOpen} />
+      <FilterPanel open={filterOpen} onOpenChange={setFilterOpen} prices={prices} />
     </>
   )
 }
@@ -116,7 +117,7 @@ function CategoryButton({ active, onClick, icon: Icon, label }) {
   return (
     <button
       onClick={onClick}
-      className={`relative flex min-w-[72px] flex-col items-center gap-1.5 px-3 pb-2 pt-1 text-xs font-semibold whitespace-nowrap transition ${
+      className={`relative flex min-w-[72px] shrink-0 flex-col items-center gap-1.5 px-3 pb-2 pt-1 text-xs font-semibold whitespace-nowrap transition ${
         active ? "text-gray-800" : "text-gray-500 hover:text-gray-800"
       }`}
     >
