@@ -1,4 +1,5 @@
 import { motion } from "framer-motion"
+import { useSession } from "../context/SessionContext"
 
 const footerSections = [
   {
@@ -8,8 +9,8 @@ const footerSections = [
   {
     title: "Hosting",
     links: [
-      { label: "Become a host", href: "/host/register" },
-      { label: "Host dashboard", href: "/host/dashboard" },
+      { label: "How hosting works", href: "/help#hosting" },
+      { label: "Host dashboard", href: "/host/dashboard", hostsOnly: true },
     ],
   },
   {
@@ -22,6 +23,8 @@ const footerSections = [
 ]
 
 export default function Footer() {
+  const { user } = useSession()
+
   return (
     <footer className="mt-12 border-t border-gray-200 bg-gradient-to-b from-gray-50 to-white">
       <div className="mx-auto grid max-w-[1760px] gap-8 px-6 py-12 sm:grid-cols-2 lg:grid-cols-3 lg:px-10">
@@ -35,7 +38,7 @@ export default function Footer() {
           >
             <h4 className="mb-4 text-sm font-semibold">{section.title}</h4>
             <ul className="space-y-3">
-              {section.links.map((link) => (
+              {section.links.filter((link) => !link.hostsOnly || user?.isHost).map((link) => (
                 <li key={link.label}>
                   <a
                     href={link.href}

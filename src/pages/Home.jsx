@@ -98,12 +98,8 @@ export default function Home() {
         <EmptyState
           icon={House}
           title="There are no stays yet"
-          text="Yours could be the first one that travellers see here."
-        >
-          <Button asChild variant="gradient">
-            <a href="/host/register">Become a host</a>
-          </Button>
-        </EmptyState>
+          text="New places show up here as soon as our hosts add them."
+        />
       )
     }
     if (filters.viewMode === "map") return <MapView listings={listings} />
