@@ -1,6 +1,7 @@
 import { Link } from "react-router-dom"
 import { motion } from "framer-motion"
 import { MapPin, Star } from "lucide-react"
+import Photo from "./Photo"
 import { formatPrice } from "../lib/utils"
 
 export default function MapView({ listings }) {
@@ -37,7 +38,7 @@ export default function MapView({ listings }) {
                 className="group block rounded-2xl border border-white/70 bg-white/90 p-2 shadow-lg backdrop-blur transition hover:-translate-y-1 hover:shadow-xl"
               >
                 <div className="mb-2 aspect-[4/3] overflow-hidden rounded-xl">
-                  <img
+                  <Photo
                     src={listing.image}
                     alt={listing.title}
                     className="h-full w-full object-cover transition group-hover:scale-105"

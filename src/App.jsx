@@ -1,5 +1,5 @@
 import { Route, Routes, useLocation } from "react-router-dom"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion, MotionConfig } from "framer-motion"
 import { Toaster } from "sonner"
 import Navbar from "./components/Navbar"
 import Footer from "./components/Footer"
@@ -14,6 +14,8 @@ export default function App() {
   const location = useLocation()
 
   return (
+    // "user" turns movement off for people who asked their device for less of it
+    <MotionConfig reducedMotion="user">
     <SessionProvider>
     <WishlistProvider>
       <SearchProvider>
@@ -42,5 +44,6 @@ export default function App() {
       </SearchProvider>
     </WishlistProvider>
     </SessionProvider>
+    </MotionConfig>
   )
 }

@@ -2,8 +2,11 @@ import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { motion } from "framer-motion"
 import { toast } from "sonner"
-import { ArrowLeft, Heart, Share, Star, Users } from "lucide-react"
+import { ArrowLeft, Heart, SearchX, Share, Star, Users } from "lucide-react"
+import Photo from "../components/Photo"
 import Reviews from "../components/Reviews"
+import ErrorState from "../components/states/ErrorState"
+import { PropertyDetailsSkeleton } from "../components/states/Skeletons"
 import { useSearch } from "../context/SearchContext"
 import { useWishlist } from "../context/WishlistContext"
 import { Button } from "../components/ui/button"
@@ -12,7 +15,7 @@ import { Separator } from "../components/ui/separator"
 import { Spotlight } from "../components/aceternity/spotlight"
 import { useApi } from "../lib/api"
 import { addDays, countNights, formatDate, today } from "../lib/dates"
-import { formatPrice } from "../lib/utils"
+import { formatPrice, NO_AVATAR } from "../lib/utils"
 
 // Where each photo goes on a large screen, for listings with 1, 2, 3, 4 or more photos
 const photoLayouts = {
@@ -25,7 +28,7 @@ const photoLayouts = {
 
 export default function ListingDetail() {
   const { id } = useParams()
-  const { data, error } = useApi(`/api/listings/${id}`)
+  const { data, error, retry } = useApi(`/api/listings/${id}`)
   const { filters } = useSearch()
   const { isWishlisted, toggleWishlist } = useWishlist()
   const [checkIn, setCheckIn] = useState(filters.checkIn)
@@ -33,29 +36,25 @@ export default function ListingDetail() {
   const [guests, setGuests] = useState(filters.guests)
   const [activeImage, setActiveImage] = useState(0)
 
-  if (!data && !error) {
+  if (error) {
     return (
-      <p className="flex min-h-[60vh] items-center justify-center text-gray-500" role="status">
-        Loading…
-      </p>
-    )
-  }
-
-  const listing = data?.listing
-  if (!listing) {
-    return (
-      <div className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-2xl font-semibold">We can&apos;t show this stay</h1>
-        <p className="mt-2 text-gray-500">
-          {error.message}
-        </p>
-        <Button asChild className="mt-6" variant="gradient">
-          <Link to="/">Back to homes</Link>
-        </Button>
+      <div className="mx-auto max-w-[1120px] px-6 py-6 lg:px-10">
+        <ErrorState
+          icon={error.isMissing ? SearchX : undefined}
+          title={error.isMissing ? "We can't find this stay" : "We couldn't load this stay"}
+          error={error}
+          onRetry={error.isMissing ? undefined : retry}
+        >
+          <Button asChild variant={error.isMissing ? "gradient" : "outline"}>
+            <Link to="/">Back to homes</Link>
+          </Button>
+        </ErrorState>
       </div>
     )
   }
+  if (!data) return <PropertyDetailsSkeleton />
 
+  const { listing } = data
   const liked = isWishlisted(listing.id)
   const nights = countNights(checkIn, checkOut)
   const photos = listing.images.slice(0, 5)
@@ -136,7 +135,7 @@ export default function ListingDetail() {
           onClick={() => setActiveImage(0)}
           className={`relative h-64 w-full overflow-hidden md:h-full ${layout[0]}`}
         >
-          <img
+          <Photo
             src={photos[activeImage] || photos[0]}
             alt={listing.title}
             className="h-full w-full object-cover transition hover:brightness-95"
@@ -149,7 +148,7 @@ export default function ListingDetail() {
             onClick={() => setActiveImage(index + 1)}
             className={`hidden h-full w-full overflow-hidden md:block ${layout[index + 1]}`}
           >
-            <img
+            <Photo
               src={image}
               alt={`${listing.title} ${index + 2}`}
               className={`h-full w-full object-cover transition hover:brightness-95 ${
@@ -173,8 +172,9 @@ export default function ListingDetail() {
               </p>
             </div>
             {listing.host && (
-              <img
+              <Photo
                 src={listing.host.image}
+                fallback={NO_AVATAR}
                 alt=""
                 className="h-12 w-12 rounded-full bg-gray-100 object-cover shadow-lg"
               />
@@ -187,10 +187,15 @@ export default function ListingDetail() {
             </p>
           </div>
 
-          <Reviews key={listing.id} listingId={listing.id} ratings={data.ratings} />
+          <Reviews
+            key={listing.id}
+            listingId={listing.id}
+            ratings={data.ratings}
+            canBook={listing.canBook}
+          />
         </div>
 
-        <aside className="lg:sticky lg:top-28 lg:self-start">
+        <aside id="reserve" className="scroll-mt-28 lg:sticky lg:top-28 lg:self-start">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}

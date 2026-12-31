@@ -4,6 +4,7 @@ import { ChevronLeft, ChevronRight, Heart, Star } from "lucide-react"
 import { motion, AnimatePresence } from "framer-motion"
 import { toast } from "sonner"
 import { Badge } from "./ui/badge"
+import Photo from "./Photo"
 import { AnimatedCard } from "./aceternity/animated-card"
 import { useWishlist } from "../context/WishlistContext"
 import { formatPrice } from "../lib/utils"
@@ -35,17 +36,21 @@ export default function ListingCard({ listing, index = 0 }) {
       <Link to={`/listing/${listing.id}`} className="group block">
         <div className="relative mb-3 aspect-square overflow-hidden rounded-2xl bg-gray-100 shadow-sm ring-1 ring-black/5 transition group-hover:shadow-xl">
           <AnimatePresence mode="wait">
-            <motion.img
+            <motion.div
               key={images[imageIndex]}
-              src={images[imageIndex]}
-              alt={listing.title}
               initial={{ opacity: 0.4, scale: 1.04 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0 }}
               transition={{ duration: 0.25 }}
-              className="h-full w-full object-cover"
-              loading="lazy"
-            />
+              className="h-full w-full"
+            >
+              <Photo
+                src={images[imageIndex]}
+                alt={listing.title}
+                className="h-full w-full object-cover"
+                loading="lazy"
+              />
+            </motion.div>
           </AnimatePresence>
 
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/25 via-transparent to-transparent opacity-0 transition group-hover:opacity-100" />

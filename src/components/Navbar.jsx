@@ -4,10 +4,12 @@ import { motion } from "framer-motion"
 import { Compass, Globe, Heart, Menu, Search, User } from "lucide-react"
 import { Button } from "./ui/button"
 import { Badge } from "./ui/badge"
+import Photo from "./Photo"
 import SearchModal from "./SearchModal"
 import { useSearch } from "../context/SearchContext"
 import { useSession } from "../context/SessionContext"
 import { useWishlist } from "../context/WishlistContext"
+import { NO_AVATAR } from "../lib/utils"
 
 export default function Navbar() {
   const [menuOpen, setMenuOpen] = useState(false)
@@ -94,7 +96,7 @@ export default function Navbar() {
               >
                 <Menu className="h-4 w-4" />
                 {user ? (
-                  <img src={user.image} alt="" className="h-8 w-8 rounded-full bg-gray-100 object-cover" />
+                  <Photo src={user.image} fallback={NO_AVATAR} alt="" className="h-8 w-8 rounded-full bg-gray-100 object-cover" />
                 ) : (
                   <span className="flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-gray-500 to-gray-700 text-white">
                     <User className="h-4 w-4" />

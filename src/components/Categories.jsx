@@ -16,6 +16,7 @@ import {
   Map,
 } from "lucide-react"
 import FilterPanel from "./FilterPanel"
+import { CategoriesSkeleton } from "./states/Skeletons"
 import { Button } from "./ui/button"
 import { Tabs, TabsList, TabsTrigger } from "./ui/tabs"
 import { useSearch } from "../context/SearchContext"
@@ -37,7 +38,7 @@ const categoryIcons = {
   Villa: Home,
 }
 
-export default function Categories({ categories, prices }) {
+export default function Categories({ categories, isLoading, prices }) {
   const { filters, updateFilter } = useSearch()
   const [filterOpen, setFilterOpen] = useState(false)
 
@@ -53,6 +54,7 @@ export default function Categories({ categories, prices }) {
               label="All"
             />
 
+            {isLoading && <CategoriesSkeleton />}
             {categories.map(({ value: category, label }) => {
               const Icon = categoryIcons[category] || Home
               return (
