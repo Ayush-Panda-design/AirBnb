@@ -3,6 +3,6 @@
   "rewrites": [
     { "source": "/listing/:id", "destination": "/index.html" },
     { "source": "/wishlist", "destination": "/index.html" },
-    { "source": "/:path*", "destination": "https://YOUR-BACKEND.onrender.com/:path*" }
+    { "source": "/:path*", "destination": "https://wanderlust-backend-ljfu.onrender.com/:path*" }
   ]
 }
