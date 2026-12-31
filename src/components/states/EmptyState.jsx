@@ -1,25 +1,21 @@
+import Reveal from "../Reveal"
 import { cn } from "../../lib/utils"
 
-// Says that there is nothing here yet. "children" are the buttons that lead on from here.
-export default function EmptyState({ icon: Icon, title, text, compact = false, children, ...props }) {
+// Says why there is nothing here, and where to go next. "children" are the buttons.
+// It builds up once, from the drawing to the buttons, and then stays still.
+export default function EmptyState({ picture: Picture, title, text, compact = false, as: Heading = "h2", children, ...props }) {
   return (
-    <div
+    <Reveal
       className={cn(
-        "flex flex-col items-center justify-center rounded-3xl border border-gray-200 bg-gradient-to-b from-white to-rose-50 px-6 text-center",
-        compact ? "py-8" : "min-h-[45vh] py-12",
+        "steps mx-auto flex max-w-xl flex-col items-center text-center",
+        compact ? "py-4 [&>svg]:h-36" : "py-12 sm:py-16",
       )}
       {...props}
     >
-      <div className="relative mb-5 h-24 w-36" aria-hidden="true">
-        <span className="absolute left-2 top-4 h-16 w-16 -rotate-12 rounded-2xl border border-gray-200 bg-white" />
-        <span className="absolute right-2 top-4 h-16 w-16 rotate-12 rounded-2xl border border-gray-200 bg-white" />
-        <span className="absolute inset-x-9 top-0 flex h-[84px] items-center justify-center rounded-2xl border border-gray-200 bg-white text-airbnb shadow-lg">
-          <Icon className="h-8 w-8" strokeWidth={1.75} />
-        </span>
-      </div>
-      <h2 className="text-2xl font-semibold tracking-tight">{title}</h2>
-      <p className="mt-2 max-w-md text-gray-500">{text}</p>
-      {children && <div className="mt-6 flex flex-wrap justify-center gap-3">{children}</div>}
-    </div>
+      <Picture />
+      <Heading className={cn("type-section", compact ? "mt-4" : "mt-6")}>{title}</Heading>
+      <p className="mt-3 max-w-md text-muted">{text}</p>
+      {children && <div className={cn("flex flex-wrap justify-center gap-3", compact ? "mt-5" : "mt-7")}>{children}</div>}
+    </Reveal>
   )
 }
