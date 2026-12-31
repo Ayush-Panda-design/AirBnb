@@ -27,7 +27,7 @@ export default function StaysToolbar({ categories, prices, total, isLoading }) {
   }, [filters.category, categories])
 
   return (
-    <div className="sticky top-(--header-height) z-30 border-b border-line bg-surface">
+    <div className="sticky top-(--header-height) z-30 border-b border-line bg-surface before:absolute before:inset-x-0 before:bottom-full before:h-(--header-height) before:bg-surface">
       <div className="shell flex h-16 items-center gap-4">
         <div className="relative min-w-0 flex-1 after:pointer-events-none after:absolute after:inset-y-0 after:right-0 after:w-10 after:bg-linear-to-l after:from-surface">
           <div ref={tabs} role="group" aria-label="Kind of place" className="no-scrollbar relative -ml-3 flex overflow-x-auto pr-8">

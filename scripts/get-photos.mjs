@@ -14,7 +14,7 @@ const scenes = {
   house: { id: "1568605114967-8130f3a36994", size: [3000, 2000], tall: [0.465, 0.34] },
 }
 
-// One for each category that the backend knows, as wide as a screen and as tall as a phone.
+// One for each category that the backend knows, for the TV on the home page.
 // "focus" stays in view when the photo is cut. "part" is the part for wide screens where the text
 // on the left leaves the best of it free: its left and right edge and its top, as shares.
 const places = {
@@ -53,8 +53,6 @@ for (const [name, { id, size, part, quality = 1, focus: [x, y] = [0.5, 0.5] }] o
   }
   const file = `place-${name.toLowerCase()}`
   add(`${file}-1280.avif`, id, { ...wide(1280), fm: "avif", q: Math.round(42 * quality) })
-  add(`${file}-1920.avif`, id, { ...wide(1920), fm: "avif", q: Math.round(36 * quality) })
-  add(`${file}-tall-900.avif`, id, { ...cut(900, 0.54), fm: "avif", q: Math.round(36 * quality) })
   add(`${file}-1280.webp`, id, { ...wide(1280), fm: "webp", q: 58 }) // for browsers without AVIF
 }
 

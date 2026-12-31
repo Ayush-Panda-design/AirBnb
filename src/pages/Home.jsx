@@ -141,7 +141,7 @@ export default function Home() {
       </div>
       {all !== null && <Suspense fallback={WORLD_SPACE}>{all ? <WorldAtNight all={all} /> : WORLD_SPACE}</Suspense>}
 
-      <section id="stays" aria-labelledby="stays-title" className="-scroll-mt-6 pt-14 sm:-scroll-mt-10 sm:pt-20">
+      <section id="stays" aria-labelledby="stays-title" className="-scroll-mt-10 pt-18 sm:pt-20">
         <StaysToolbar categories={categories} prices={data?.priceRange} total={total} isLoading={isLoading} />
         <div className="shell pt-8 sm:pt-10">
           <div className="mb-8">

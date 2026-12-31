@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState } from "react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { Link, useLocation } from "react-router-dom"
 import { Heart, Search } from "lucide-react"
 import AccountMenu from "./AccountMenu"
@@ -13,33 +13,52 @@ import { cn, count } from "../../lib/utils"
 
 const SearchDialog = lazy(() => import("../search/SearchDialog"))
 
+// At the top of a page this is a bar across the screen. As soon as someone scrolls, it draws
+// together into a pill of frosted glass, which gets wider again when it brings the search.
 export default function Header() {
   const { hero } = useHeader()
   const { user } = useSession()
   const { wishlist } = useWishlist()
   const { pathname } = useLocation()
-  const isLight = hero.photo // white letters, straight on the photo
+  const top = useRef(null)
+  const [isPill, setIsPill] = useState(false)
+  const isLight = hero.photo && !isPill // white letters, straight on the photo
+
+  useEffect(() => {
+    const watcher = new IntersectionObserver(([{ isIntersecting }]) => setIsPill(!isIntersecting))
+    watcher.observe(top.current)
+    return () => watcher.disconnect()
+  }, [])
 
   return (
+    <>
+    <span ref={top} aria-hidden="true" className="absolute left-0 top-0 h-6 w-px" />
     <header
       className={cn(
-        "sticky top-0 z-40 h-(--header-height) border-b transition-[background-color,border-color,color] duration-300 [view-transition-name:site-header]",
-        isLight ? "on-dark border-transparent text-white" : "border-line bg-surface",
+        "pointer-events-none sticky top-0 z-40 h-(--header-height) transition-[color] duration-300 [view-transition-name:site-header]",
+        isLight && "on-dark text-white",
       )}
     >
       <a href="#content" className="absolute left-4 top-3 z-10 -translate-y-20 rounded-control bg-marigold px-4 py-2 font-semibold text-night focus:translate-y-0">
         Skip to the content
       </a>
-      <div className="shell flex h-full items-center justify-between gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:gap-6">
+      <div
+        data-pill={isPill || undefined}
+        className={cn(
+          "header-bar pointer-events-auto relative mx-auto flex items-center justify-between gap-3 lg:grid lg:grid-cols-[1fr_auto_1fr]",
+          isPill && (hero.search ? "[--pill:31rem]" : "[--pill:50rem]"),
+        )}
+      >
+        <span aria-hidden="true" data-glass="" className={cn("header-glass", isLight ? "bg-transparent" : !isPill && "border-b-line bg-surface")} />
         <Link to="/" className="shrink-0 justify-self-start rounded-control" aria-label="Wanderlust, home">
           <Logo className={cn(!hero.search && "max-lg:hidden")} />
           {!hero.search && <LogoMark className="lg:hidden" />}
         </Link>
 
-        <SearchPill isHidden={hero.search} />
+        <SearchPill isHidden={hero.search} isSmall={isPill} />
 
         <div className="flex items-center justify-end gap-1.5 sm:gap-2">
-          <HeaderLink href={user?.isHost ? "/host/dashboard" : "/host/register"} isLight={isLight} className="hidden px-4 text-[0.9375rem] font-semibold lg:flex">
+          <HeaderLink href={user?.isHost ? "/host/dashboard" : "/host/register"} isLight={isLight} className={cn("hidden overflow-hidden px-4 text-[0.9375rem] font-semibold transition-[max-width,padding,opacity,background-color,visibility] duration-500 ease-settle lg:flex", isPill ? "invisible max-w-0 px-0 opacity-0" : "max-w-48")}>
             {user?.isHost ? "Host dashboard" : "Become a host"}
           </HeaderLink>
           <ThemeButton className={cn("hidden sm:flex", isLight ? "hover:bg-white/12" : "hover:bg-tint")} />
@@ -63,6 +82,7 @@ export default function Header() {
         </div>
       </div>
     </header>
+    </>
   )
 }
 
@@ -73,7 +93,7 @@ function HeaderLink({ isLight, className, ...props }) {
 }
 
 // Shows the current search, and opens it
-function SearchPill({ isHidden }) {
+function SearchPill({ isHidden, isSmall }) {
   const [open, setOpen] = useState(false)
   const { filters } = useSearch()
   const { query, checkIn, checkOut, guests } = filters
@@ -85,7 +105,7 @@ function SearchPill({ isHidden }) {
         type="button"
         onClick={() => setOpen(true)}
         aria-haspopup="dialog"
-        className="flex h-12 w-full min-w-0 max-w-md items-center gap-3 rounded-full border border-line bg-raised pl-5 pr-1.5 text-left text-ink transition-[border-color,box-shadow] hover:border-accent hover:shadow-float lg:w-[24rem]"
+        className={cn("flex w-full min-w-0 max-w-md items-center gap-3 rounded-full border border-line bg-raised pl-5 pr-1.5 text-left text-ink transition-[border-color,box-shadow,width,height] duration-500 ease-settle hover:border-accent hover:shadow-float", isSmall ? "h-11" : "h-12", isSmall && isHidden ? "lg:w-0" : isSmall ? "lg:w-[18rem]" : "lg:w-[24rem]")}
       >
         <span className="min-w-0 flex-1 truncate text-[0.9375rem]">
           <span className="font-semibold">{query.trim() || "Where to?"}</span>

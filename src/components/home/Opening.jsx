@@ -1,7 +1,7 @@
-import { lazy, Suspense, useCallback, useEffect, useRef, useState } from "react"
+import { lazy, Suspense, useEffect, useRef, useState } from "react"
 import { Pause, Play, Search } from "lucide-react"
 import LivingPhoto from "./LivingPhoto"
-import Trip from "./Trip"
+import LivingRoom from "./LivingRoom"
 import SearchBar from "../search/SearchBar"
 import { useHeader } from "../../context/HeaderContext"
 import { useSearch } from "../../context/SearchContext"
@@ -12,7 +12,7 @@ import { cn } from "../../lib/utils"
 const SearchDialog = lazy(() => import("../search/SearchDialog"))
 
 // The first screen: a village where the lights go on, with the search on it. After it comes the
-// trip through all kinds of places. They are two ordinary sections, one after the other.
+// living room with all kinds of places on TV. They are two ordinary sections, one after the other.
 export default function Opening({ categories, isLoading, all, isPaused, onPause }) {
   const screen = useRef(null)
   const title = useRef(null)
@@ -22,15 +22,14 @@ export default function Opening({ categories, isLoading, all, isPaused, onPause 
   const [isAwake, setIsAwake] = useState(false)
 
   // Tells the header what is behind it, but only when that changes
-  const seen = useRef({})
-  const tellHeader = useCallback((change) => {
-    const next = { ...seen.current, ...change }
-    if (next.first === seen.current.first && next.trip === seen.current.trip && next.search === seen.current.search) return
-    seen.current = next
-    setHero({ photo: Boolean(next.first || next.trip), search: Boolean(next.search) })
-  }, [setHero])
+  const seen = useRef(null)
+  function tellHeader(isThere) {
+    if (seen.current === isThere) return
+    seen.current = isThere
+    setHero({ photo: isThere, search: isThere })
+  }
   useEffect(() => () => {
-    seen.current = {}
+    seen.current = null
     setHero({ photo: false, search: false })
   }, [setHero])
 
@@ -40,9 +39,8 @@ export default function Opening({ categories, isLoading, all, isPaused, onPause 
     const start = title.current.offsetTop
     const searchAt = bottom.current.offsetTop
     title.current.style.opacity = 1 - between(scrolled, start * 0.1, start + 24)
-    tellHeader({ first: scrolled < searchAt - 90, search: scrolled < searchAt - 90 })
+    tellHeader(scrolled < searchAt - 90)
   })
-  const tellTrip = useCallback((isThere) => tellHeader({ trip: isThere }), [tellHeader])
 
   return (
     <div className="relative isolate -mt-(--header-height)">
@@ -69,7 +67,7 @@ export default function Opening({ categories, isLoading, all, isPaused, onPause 
           )}
         </div>
       </section>
-      {(isLoading || categories.length > 0) && <Trip categories={categories} all={all} onView={tellTrip} />}
+      {(isLoading || categories.length > 0) && <LivingRoom categories={categories} all={all} isPaused={isPaused} onPause={onPause} />}
     </div>
   )
 }

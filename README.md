@@ -46,8 +46,8 @@ npm run dev      # http://localhost:5173
 
 ## The home page
 
-`components/home/Opening.jsx` is the first screen. `Trip.jsx` comes after it: one photo for every kind of place, which
-dissolve into each other while someone scrolls. `lib/places.js` says which photo belongs to which kind.
+`components/home/Opening.jsx` is the first screen. `LivingRoom.jsx` comes after it: a TV that goes through every
+kind of place. `lib/places.js` says which photo belongs to which kind, and in which colour it lights up the room.
 `lib/livingPhoto.js` draws the moving photos (the village, and the house at the end) with WebGL,
 from a normal photo and a small light map. Its comments and `scripts/get-photos.mjs` explain the maps.
 
