@@ -59,15 +59,15 @@ export default function Navbar() {
           </motion.button>
 
           <div className="flex items-center gap-1 sm:gap-2">
-            <Button
-              variant="ghost"
-              className="hidden rounded-full lg:inline-flex"
-              asChild
-            >
-              <a href={user?.isHost ? "/host/dashboard" : "/host/register"}>
-                {user?.isHost ? "Host dashboard" : "Become a host"}
-              </a>
-            </Button>
+            {user?.isHost && (
+              <Button
+                variant="ghost"
+                className="hidden rounded-full lg:inline-flex"
+                asChild
+              >
+                <a href="/host/dashboard">Host dashboard</a>
+              </Button>
+            )}
 
             <Button
               variant="ghost"
@@ -120,9 +120,9 @@ export default function Navbar() {
                         <p className="truncate px-4 py-3 text-sm font-semibold">{user.name}</p>
                         <MenuLink href="/bookings">Your bookings</MenuLink>
                         <MenuLink href="/profile">Your profile</MenuLink>
-                        <MenuLink href={user.isHost ? "/host/dashboard" : "/host/register"}>
-                          {user.isHost ? "Host dashboard" : "Become a host"}
-                        </MenuLink>
+                        {user.isHost && (
+                          <MenuLink href="/host/dashboard">Host dashboard</MenuLink>
+                        )}
                       </>
                     ) : (
                       <>
