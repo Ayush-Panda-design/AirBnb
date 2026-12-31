@@ -8,6 +8,7 @@ import Reviews from "../components/Reviews"
 import ErrorState from "../components/states/ErrorState"
 import { PropertyDetailsSkeleton } from "../components/states/Skeletons"
 import { useSearch } from "../context/SearchContext"
+import { useSession } from "../context/SessionContext"
 import { useWishlist } from "../context/WishlistContext"
 import { Button } from "../components/ui/button"
 import { Badge } from "../components/ui/badge"
@@ -30,6 +31,7 @@ export default function ListingDetail() {
   const { id } = useParams()
   const { data, error, retry } = useApi(`/api/listings/${id}`)
   const { filters } = useSearch()
+  const { user } = useSession()
   const { isWishlisted, toggleWishlist } = useWishlist()
   const [checkIn, setCheckIn] = useState(filters.checkIn)
   const [checkOut, setCheckOut] = useState(filters.checkOut)
@@ -222,72 +224,90 @@ export default function ListingDetail() {
                 )}
               </div>
 
-              {/* The backend checks the stay, asks for a login and shows the total before anything is sent */}
-              <form method="GET" action={`/listings/${listing.id}/book`}>
-                <div className="mb-4 overflow-hidden rounded-xl border border-gray-400">
-                  <div className="grid grid-cols-2 border-b border-gray-400">
-                    <DateField
-                      label="Check-in"
-                      name="checkIn"
-                      min={today()}
-                      value={checkIn}
-                      onChange={setCheckIn}
-                      className="border-r border-gray-400"
-                    />
-                    <DateField
-                      label="Check-out"
-                      name="checkOut"
-                      min={addDays(checkIn || today(), 1)}
-                      value={checkOut}
-                      onChange={setCheckOut}
-                    />
-                  </div>
-                  <label className="block px-3 py-2">
-                    <span className="block text-[10px] font-bold uppercase tracking-wide">
-                      Guests
-                    </span>
-                    <input
-                      type="number"
-                      name="guests"
-                      required
-                      min="1"
-                      max={listing.guests}
-                      value={guests}
-                      onChange={(e) => setGuests(e.target.value)}
-                      className="w-full border-none bg-transparent text-sm outline-none"
-                    />
-                  </label>
-                </div>
+              {listing.canBook ? (
+                <>
+                  {/* The backend checks the stay, asks for a login and shows the total before anything is sent */}
+                  <form method="GET" action={`/listings/${listing.id}/book`}>
+                    <div className="mb-4 overflow-hidden rounded-xl border border-gray-400">
+                      <div className="grid grid-cols-2 border-b border-gray-400">
+                        <DateField
+                          label="Check-in"
+                          name="checkIn"
+                          min={today()}
+                          value={checkIn}
+                          onChange={setCheckIn}
+                          className="border-r border-gray-400"
+                        />
+                        <DateField
+                          label="Check-out"
+                          name="checkOut"
+                          min={addDays(checkIn || today(), 1)}
+                          value={checkOut}
+                          onChange={setCheckOut}
+                        />
+                      </div>
+                      <label className="block px-3 py-2">
+                        <span className="block text-[10px] font-bold uppercase tracking-wide">
+                          Guests
+                        </span>
+                        <input
+                          type="number"
+                          name="guests"
+                          required
+                          min="1"
+                          max={listing.guests}
+                          value={guests}
+                          onChange={(e) => setGuests(e.target.value)}
+                          className="w-full border-none bg-transparent text-sm outline-none"
+                        />
+                      </label>
+                    </div>
 
-                <Button
-                  variant="gradient"
-                  size="lg"
-                  className="mb-4 w-full"
-                  disabled={!listing.canBook}
-                >
-                  Reserve
-                </Button>
-              </form>
-              <p className="mb-6 text-center text-sm text-gray-600">
-                {listing.canBook
-                  ? "You can check everything before you send your request"
-                  : listing.isOwner
-                    ? "This is your own place"
-                    : "This place can't be booked yet"}
-              </p>
+                    <Button
+                      variant="gradient"
+                      size="lg"
+                      className="mb-4 w-full"
+                    >
+                      Reserve
+                    </Button>
+                  </form>
+                  <p className="mb-6 text-center text-sm text-gray-600">
+                    You can check everything before you send your request
+                  </p>
 
-              {nights > 0 && (
-                <div className="space-y-3 text-sm">
-                  <PriceRow
-                    label={`${formatPrice(listing.price)} x ${nights} night${nights === 1 ? "" : "s"}`}
-                    value={listing.price * nights}
-                  />
-                  <Separator className="my-2" />
-                  <div className="flex items-center justify-between text-base font-semibold">
-                    <span>Total</span>
-                    <span>{formatPrice(listing.price * nights)}</span>
-                  </div>
-                </div>
+                  {nights > 0 && (
+                    <div className="space-y-3 text-sm">
+                      <PriceRow
+                        label={`${formatPrice(listing.price)} x ${nights} night${nights === 1 ? "" : "s"}`}
+                        value={listing.price * nights}
+                      />
+                      <Separator className="my-2" />
+                      <div className="flex items-center justify-between text-base font-semibold">
+                        <span>Total</span>
+                        <span>{formatPrice(listing.price * nights)}</span>
+                      </div>
+                    </div>
+                  )}
+                </>
+              ) : listing.isOwner ? (
+                <>
+                  <p className="text-gray-700">
+                    This is your place, so you can&apos;t book it yourself.
+                  </p>
+                  <Button asChild variant="gradient" size="lg" className="mt-6 w-full">
+                    <a href={`/listings/${listing.id}/edit`}>Edit this listing</a>
+                  </Button>
+                  {user?.isHost && (
+                    <Button asChild variant="outline" size="lg" className="mt-3 w-full">
+                      <a href="/host/bookings">See reservations</a>
+                    </Button>
+                  )}
+                </>
+              ) : (
+                <p className="text-gray-700">
+                  This place can&apos;t be booked yet
+                  {listing.host ? "" : ", because it doesn't have a host"}.
+                </p>
               )}
 
               {data.bookedDates.length > 0 && (
@@ -301,12 +321,6 @@ export default function ListingDetail() {
                     ))}
                   </ul>
                 </div>
-              )}
-
-              {listing.isOwner && (
-                <Button asChild variant="outline" className="mt-6 w-full">
-                  <a href={`/listings/${listing.id}/edit`}>Edit this listing</a>
-                </Button>
               )}
             </div>
           </motion.div>
