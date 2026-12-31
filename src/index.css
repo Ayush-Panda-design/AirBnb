@@ -20,6 +20,15 @@
   }
 }
 
+@keyframes shimmer {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: -100% 0;
+  }
+}
+
 @keyframes fade-in {
   from {
     opacity: 0;
@@ -109,6 +118,30 @@ input {
 
 .animate-spotlight {
   animation: var(--animate-spotlight);
+}
+
+/* Something that is still loading */
+.skeleton {
+  background: #eeeeef linear-gradient(100deg, transparent 30%, #f8f8f9 50%, transparent 70%) 100% 0 / 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+
+  .skeleton {
+    background-image: none;
+  }
 }
 
 .animate-in {

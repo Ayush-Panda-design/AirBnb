@@ -3,35 +3,20 @@ import { motion } from "framer-motion"
 const footerSections = [
   {
     title: "Support",
-    links: [
-      "Help Center",
-      "AirCover",
-      "Anti-discrimination",
-      "Disability support",
-      "Cancellation options",
-      "Report neighborhood concern",
-    ],
+    links: [{ label: "Help Center", href: "/help" }],
   },
   {
     title: "Hosting",
     links: [
-      "Airbnb your home",
-      "AirCover for Hosts",
-      "Hosting resources",
-      "Community forum",
-      "Hosting responsibly",
-      "Airbnb-friendly apartments",
+      { label: "Become a host", href: "/host/register" },
+      { label: "Host dashboard", href: "/host/dashboard" },
     ],
   },
   {
-    title: "Airbnb",
+    title: "Your account",
     links: [
-      "Newsroom",
-      "New features",
-      "Careers",
-      "Investors",
-      "Gift cards",
-      "Airbnb.org emergency stays",
+      { label: "Your bookings", href: "/bookings" },
+      { label: "Your profile", href: "/profile" },
     ],
   },
 ]
@@ -51,10 +36,13 @@ export default function Footer() {
             <h4 className="mb-4 text-sm font-semibold">{section.title}</h4>
             <ul className="space-y-3">
               {section.links.map((link) => (
-                <li key={link}>
-                  <button className="text-sm text-gray-600 transition hover:text-gray-900 hover:underline">
-                    {link}
-                  </button>
+                <li key={link.label}>
+                  <a
+                    href={link.href}
+                    className="text-sm text-gray-600 transition hover:text-gray-900 hover:underline"
+                  >
+                    {link.label}
+                  </a>
                 </li>
               ))}
             </ul>
@@ -65,13 +53,11 @@ export default function Footer() {
       <div className="border-t border-gray-200">
         <div className="mx-auto flex max-w-[1760px] flex-col items-start justify-between gap-4 px-6 py-6 text-sm sm:flex-row sm:items-center lg:px-10">
           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-gray-700">
-            <span>© 2026 Airbnb, Inc.</span>
+            <span>© 2026 Wanderlust, a student project</span>
             <span>·</span>
-            <button className="hover:underline">Privacy</button>
+            <a href="/privacy" className="hover:underline">Privacy</a>
             <span>·</span>
-            <button className="hover:underline">Terms</button>
-            <span>·</span>
-            <button className="hover:underline">Sitemap</button>
+            <a href="/terms" className="hover:underline">Terms</a>
           </div>
           <div className="flex items-center gap-4 font-semibold">
             <button className="hover:underline">English (US)</button>

@@ -2,83 +2,63 @@ import { useState } from "react"
 import { Link, useParams } from "react-router-dom"
 import { motion } from "framer-motion"
 import { toast } from "sonner"
-import {
-  AirVent,
-  ArrowLeft,
-  Bath,
-  BedDouble,
-  Calendar,
-  Car,
-  Flame,
-  Heart,
-  Share,
-  Star,
-  Tv,
-  Users,
-  UtensilsCrossed,
-  Waves,
-  Wifi,
-  Wind,
-  BadgeCheck,
-} from "lucide-react"
-import { getListingById } from "../data/listings"
+import { ArrowLeft, Heart, SearchX, Share, Star, Users } from "lucide-react"
+import Photo from "../components/Photo"
+import Reviews from "../components/Reviews"
+import ErrorState from "../components/states/ErrorState"
+import { PropertyDetailsSkeleton } from "../components/states/Skeletons"
+import { useSearch } from "../context/SearchContext"
 import { useWishlist } from "../context/WishlistContext"
 import { Button } from "../components/ui/button"
 import { Badge } from "../components/ui/badge"
 import { Separator } from "../components/ui/separator"
 import { Spotlight } from "../components/aceternity/spotlight"
-import { formatPrice } from "../lib/utils"
+import { useApi } from "../lib/api"
+import { addDays, countNights, formatDate, today } from "../lib/dates"
+import { formatPrice, NO_AVATAR } from "../lib/utils"
 
-const amenityIcons = {
-  Wifi,
-  Kitchen: UtensilsCrossed,
-  "Free parking": Car,
-  "Air conditioning": AirVent,
-  Pool: Waves,
-  "Hot tub": Waves,
-  Washer: Wind,
-  Dryer: Wind,
-  Workspace: Tv,
-  TV: Tv,
-  Fireplace: Flame,
-  "BBQ grill": Flame,
-  "Beach access": Waves,
-  "Mountain view": Waves,
-  "Pet friendly": Heart,
+// Where each photo goes on a large screen, for listings with 1, 2, 3, 4 or more photos
+const photoLayouts = {
+  1: ["md:col-span-4 md:row-span-2"],
+  2: ["md:col-span-2 md:row-span-2", "md:col-span-2 md:row-span-2"],
+  3: ["md:col-span-2 md:row-span-2", "md:col-span-2", "md:col-span-2"],
+  4: ["md:col-span-2 md:row-span-2", "md:col-span-2", "", ""],
+  5: ["md:col-span-2 md:row-span-2", "", "", "", ""],
 }
 
 export default function ListingDetail() {
   const { id } = useParams()
-  const listing = getListingById(id)
+  const { data, error, retry } = useApi(`/api/listings/${id}`)
+  const { filters } = useSearch()
   const { isWishlisted, toggleWishlist } = useWishlist()
-  const [nights, setNights] = useState(5)
-  const [guests, setGuests] = useState(1)
+  const [checkIn, setCheckIn] = useState(filters.checkIn)
+  const [checkOut, setCheckOut] = useState(filters.checkOut)
+  const [guests, setGuests] = useState(filters.guests)
   const [activeImage, setActiveImage] = useState(0)
 
-  if (!listing) {
+  if (error) {
     return (
-      <div className="mx-auto flex min-h-[60vh] max-w-3xl flex-col items-center justify-center px-6 text-center">
-        <h1 className="text-2xl font-semibold">Listing not found</h1>
-        <p className="mt-2 text-gray-500">
-          This stay may have been removed or the link is incorrect.
-        </p>
-        <Button asChild className="mt-6" variant="gradient">
-          <Link to="/">Back to homes</Link>
-        </Button>
+      <div className="mx-auto max-w-[1120px] px-6 py-6 lg:px-10">
+        <ErrorState
+          icon={error.isMissing ? SearchX : undefined}
+          title={error.isMissing ? "We can't find this stay" : "We couldn't load this stay"}
+          error={error}
+          onRetry={error.isMissing ? undefined : retry}
+        >
+          <Button asChild variant={error.isMissing ? "gradient" : "outline"}>
+            <Link to="/">Back to homes</Link>
+          </Button>
+        </ErrorState>
       </div>
     )
   }
+  if (!data) return <PropertyDetailsSkeleton />
 
+  const { listing } = data
   const liked = isWishlisted(listing.id)
-  const cleaningFee = Math.round(listing.price * 0.12)
-  const serviceFee = Math.round(listing.price * nights * 0.14)
-  const total = listing.price * nights + cleaningFee + serviceFee
-
-  function handleReserve() {
-    toast.success("Reservation request sent!", {
-      description: `${listing.title} · ${nights} nights for ${formatPrice(total)}`,
-    })
-  }
+  const nights = countNights(checkIn, checkOut)
+  const photos = listing.images.slice(0, 5)
+  const layout = photoLayouts[photos.length]
 
   function handleShare() {
     navigator.clipboard?.writeText(window.location.href)
@@ -102,24 +82,25 @@ export default function ListingDetail() {
       >
         <div>
           <div className="mb-2 flex flex-wrap items-center gap-2">
-            {listing.isGuestFavorite && (
-              <Badge variant="airbnb">Guest favorite</Badge>
-            )}
-            <Badge variant="outline">{listing.category}</Badge>
+            <Badge variant="outline">{listing.categoryLabel}</Badge>
           </div>
           <h1 className="text-2xl font-semibold tracking-tight sm:text-[26px]">
             {listing.title}
           </h1>
           <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm">
-            <span className="inline-flex items-center gap-1 font-semibold">
-              <Star className="h-3.5 w-3.5 fill-current" />
-              {listing.rating}
-            </span>
-            <span>·</span>
-            <button className="font-semibold underline">
-              {listing.reviews} reviews
-            </button>
-            <span>·</span>
+            {listing.reviews > 0 && (
+              <>
+                <span className="inline-flex items-center gap-1 font-semibold">
+                  <Star className="h-3.5 w-3.5 fill-current" />
+                  {listing.rating}
+                </span>
+                <span>·</span>
+                <a href="#reviews" className="font-semibold underline">
+                  {listing.reviews} review{listing.reviews === 1 ? "" : "s"}
+                </a>
+                <span>·</span>
+              </>
+            )}
             <span className="font-semibold underline">
               {listing.location}, {listing.country}
             </span>
@@ -152,22 +133,22 @@ export default function ListingDetail() {
         <button
           type="button"
           onClick={() => setActiveImage(0)}
-          className="relative h-64 w-full md:col-span-2 md:row-span-2 md:h-full"
+          className={`relative h-64 w-full overflow-hidden md:h-full ${layout[0]}`}
         >
-          <img
-            src={listing.images[activeImage] || listing.images[0]}
+          <Photo
+            src={photos[activeImage] || photos[0]}
             alt={listing.title}
             className="h-full w-full object-cover transition hover:brightness-95"
           />
         </button>
-        {listing.images.slice(1, 5).map((image, index) => (
+        {photos.slice(1).map((image, index) => (
           <button
             key={image + index}
             type="button"
             onClick={() => setActiveImage(index + 1)}
-            className="hidden h-full w-full overflow-hidden md:block"
+            className={`hidden h-full w-full overflow-hidden md:block ${layout[index + 1]}`}
           >
-            <img
+            <Photo
               src={image}
               alt={`${listing.title} ${index + 2}`}
               className={`h-full w-full object-cover transition hover:brightness-95 ${
@@ -183,85 +164,38 @@ export default function ListingDetail() {
           <div className="flex items-start justify-between border-b border-gray-200 pb-6">
             <div>
               <h2 className="text-xl font-semibold">
-                Entire home hosted by {listing.host}
+                {listing.host ? `Hosted by ${listing.host.name}` : "Sample listing"}
               </h2>
-              <p className="mt-1 text-gray-700">
-                {listing.guests} guests · {listing.bedrooms} bedrooms ·{" "}
-                {listing.beds} beds · {listing.baths} baths
+              <p className="mt-1 flex items-center gap-2 text-gray-700">
+                <Users className="h-4 w-4" />
+                Up to {listing.guests} guest{listing.guests === 1 ? "" : "s"}
               </p>
             </div>
-            <div className="flex h-12 w-12 items-center justify-center rounded-full bg-gradient-to-br from-airbnb to-purple-700 text-lg font-bold text-white shadow-lg">
-              {listing.host[0]}
-            </div>
-          </div>
-
-          <div className="space-y-5 border-b border-gray-200 py-6">
-            <Feature
-              icon={BadgeCheck}
-              title="Guest favorite"
-              text="One of the most loved homes on Airbnb, according to guests"
-            />
-            <Feature
-              icon={Users}
-              title={`Hosted by ${listing.host}`}
-              text="Superhost with years of hosting experience"
-            />
-            <Feature
-              icon={Calendar}
-              title="Free cancellation for 48 hours"
-              text="Get a full refund if you change your mind"
-            />
-          </div>
-
-          <div className="border-b border-gray-200 py-8">
-            <p className="leading-7 text-gray-700">{listing.description}</p>
-          </div>
-
-          <div className="border-b border-gray-200 py-8">
-            <h3 className="mb-6 text-xl font-semibold">What this place offers</h3>
-            <div className="grid gap-4 sm:grid-cols-2">
-              {listing.amenities.map((amenity, index) => {
-                const Icon = amenityIcons[amenity] || Wifi
-                return (
-                  <motion.div
-                    key={amenity}
-                    initial={{ opacity: 0, x: -8 }}
-                    whileInView={{ opacity: 1, x: 0 }}
-                    viewport={{ once: true }}
-                    transition={{ delay: index * 0.04 }}
-                    className="flex items-center gap-4 rounded-xl border border-transparent px-3 py-2 transition hover:border-gray-200 hover:bg-gray-50"
-                  >
-                    <Icon className="h-6 w-6" strokeWidth={1.5} />
-                    <span>{amenity}</span>
-                  </motion.div>
-                )
-              })}
-            </div>
+            {listing.host && (
+              <Photo
+                src={listing.host.image}
+                fallback={NO_AVATAR}
+                alt=""
+                className="h-12 w-12 rounded-full bg-gray-100 object-cover shadow-lg"
+              />
+            )}
           </div>
 
           <div className="py-8">
-            <h3 className="mb-4 text-xl font-semibold">Where you&apos;ll sleep</h3>
-            <div className="grid gap-4 sm:grid-cols-3">
-              <SleepCard
-                icon={BedDouble}
-                title="Bedroom"
-                text={`${listing.bedrooms} bedroom${listing.bedrooms > 1 ? "s" : ""}`}
-              />
-              <SleepCard
-                icon={Users}
-                title="Guests"
-                text={`Up to ${listing.guests} guests`}
-              />
-              <SleepCard
-                icon={Bath}
-                title="Bathrooms"
-                text={`${listing.baths} bath${listing.baths > 1 ? "s" : ""}`}
-              />
-            </div>
+            <p className="whitespace-pre-line break-words leading-7 text-gray-700">
+              {listing.description}
+            </p>
           </div>
+
+          <Reviews
+            key={listing.id}
+            listingId={listing.id}
+            ratings={data.ratings}
+            canBook={listing.canBook}
+          />
         </div>
 
-        <aside className="lg:sticky lg:top-28 lg:self-start">
+        <aside id="reserve" className="scroll-mt-28 lg:sticky lg:top-28 lg:self-start">
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -277,78 +211,103 @@ export default function ListingDetail() {
                   </span>
                   <span className="text-gray-700"> night</span>
                 </div>
-                <div className="flex items-center gap-1 text-sm">
-                  <Star className="h-3.5 w-3.5 fill-current" />
-                  <span className="font-semibold">{listing.rating}</span>
-                  <span className="text-gray-500">· {listing.reviews} reviews</span>
-                </div>
+                {listing.reviews > 0 && (
+                  <div className="flex items-center gap-1 text-sm">
+                    <Star className="h-3.5 w-3.5 fill-current" />
+                    <span className="font-semibold">{listing.rating}</span>
+                    <span className="text-gray-500">
+                      · {listing.reviews} review{listing.reviews === 1 ? "" : "s"}
+                    </span>
+                  </div>
+                )}
               </div>
 
-              <div className="mb-4 overflow-hidden rounded-xl border border-gray-400">
-                <div className="grid grid-cols-2 border-b border-gray-400">
-                  <label className="border-r border-gray-400 px-3 py-2">
-                    <span className="block text-[10px] font-bold uppercase tracking-wide">
-                      Nights
-                    </span>
-                    <input
-                      type="number"
-                      min="1"
-                      max="30"
-                      value={nights}
-                      onChange={(e) =>
-                        setNights(Math.max(1, Number(e.target.value) || 1))
-                      }
-                      className="w-full border-none bg-transparent text-sm outline-none"
+              {/* The backend checks the stay, asks for a login and shows the total before anything is sent */}
+              <form method="GET" action={`/listings/${listing.id}/book`}>
+                <div className="mb-4 overflow-hidden rounded-xl border border-gray-400">
+                  <div className="grid grid-cols-2 border-b border-gray-400">
+                    <DateField
+                      label="Check-in"
+                      name="checkIn"
+                      min={today()}
+                      value={checkIn}
+                      onChange={setCheckIn}
+                      className="border-r border-gray-400"
                     />
-                  </label>
-                  <label className="px-3 py-2">
+                    <DateField
+                      label="Check-out"
+                      name="checkOut"
+                      min={addDays(checkIn || today(), 1)}
+                      value={checkOut}
+                      onChange={setCheckOut}
+                    />
+                  </div>
+                  <label className="block px-3 py-2">
                     <span className="block text-[10px] font-bold uppercase tracking-wide">
                       Guests
                     </span>
                     <input
                       type="number"
+                      name="guests"
+                      required
                       min="1"
                       max={listing.guests}
                       value={guests}
-                      onChange={(e) =>
-                        setGuests(
-                          Math.min(
-                            listing.guests,
-                            Math.max(1, Number(e.target.value) || 1),
-                          ),
-                        )
-                      }
+                      onChange={(e) => setGuests(e.target.value)}
                       className="w-full border-none bg-transparent text-sm outline-none"
                     />
                   </label>
                 </div>
-              </div>
 
-              <Button
-                variant="gradient"
-                size="lg"
-                className="mb-4 w-full"
-                onClick={handleReserve}
-              >
-                Reserve
-              </Button>
+                <Button
+                  variant="gradient"
+                  size="lg"
+                  className="mb-4 w-full"
+                  disabled={!listing.canBook}
+                >
+                  Reserve
+                </Button>
+              </form>
               <p className="mb-6 text-center text-sm text-gray-600">
-                You won&apos;t be charged yet
+                {listing.canBook
+                  ? "You can check everything before you send your request"
+                  : listing.isOwner
+                    ? "This is your own place"
+                    : "This place can't be booked yet"}
               </p>
 
-              <div className="space-y-3 text-sm">
-                <PriceRow
-                  label={`${formatPrice(listing.price)} x ${nights} nights`}
-                  value={listing.price * nights}
-                />
-                <PriceRow label="Cleaning fee" value={cleaningFee} />
-                <PriceRow label="Airbnb service fee" value={serviceFee} />
-                <Separator className="my-2" />
-                <div className="flex items-center justify-between text-base font-semibold">
-                  <span>Total before taxes</span>
-                  <span>{formatPrice(total)}</span>
+              {nights > 0 && (
+                <div className="space-y-3 text-sm">
+                  <PriceRow
+                    label={`${formatPrice(listing.price)} x ${nights} night${nights === 1 ? "" : "s"}`}
+                    value={listing.price * nights}
+                  />
+                  <Separator className="my-2" />
+                  <div className="flex items-center justify-between text-base font-semibold">
+                    <span>Total</span>
+                    <span>{formatPrice(listing.price * nights)}</span>
+                  </div>
                 </div>
-              </div>
+              )}
+
+              {data.bookedDates.length > 0 && (
+                <div className="mt-6 text-sm text-gray-600">
+                  <p className="font-semibold text-gray-900">Already booked</p>
+                  <ul className="mt-1 space-y-1">
+                    {data.bookedDates.map((stay) => (
+                      <li key={stay.checkIn}>
+                        {formatDate(stay.checkIn)} – {formatDate(stay.checkOut)}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {listing.isOwner && (
+                <Button asChild variant="outline" className="mt-6 w-full">
+                  <a href={`/listings/${listing.id}/edit`}>Edit this listing</a>
+                </Button>
+              )}
             </div>
           </motion.div>
         </aside>
@@ -357,33 +316,20 @@ export default function ListingDetail() {
   )
 }
 
-function Feature({ icon: Icon, title, text }) {
+function DateField({ label, name, min, value, onChange, className = "" }) {
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 8 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      className="flex gap-4"
-    >
-      <Icon className="mt-0.5 h-6 w-6 shrink-0" strokeWidth={1.5} />
-      <div>
-        <h3 className="font-semibold">{title}</h3>
-        <p className="text-sm text-gray-500">{text}</p>
-      </div>
-    </motion.div>
-  )
-}
-
-function SleepCard({ icon: Icon, title, text }) {
-  return (
-    <motion.div
-      whileHover={{ y: -4 }}
-      className="rounded-xl border border-gray-300 p-5 transition hover:border-airbnb/40 hover:shadow-md"
-    >
-      <Icon className="mb-3 h-6 w-6" strokeWidth={1.5} />
-      <h4 className="font-semibold">{title}</h4>
-      <p className="text-sm text-gray-600">{text}</p>
-    </motion.div>
+    <label className={`min-w-0 px-3 py-2 ${className}`}>
+      <span className="block text-[10px] font-bold uppercase tracking-wide">{label}</span>
+      <input
+        type="date"
+        name={name}
+        required
+        min={min}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full border-none bg-transparent text-sm outline-none"
+      />
+    </label>
   )
 }
 

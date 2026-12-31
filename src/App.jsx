@@ -1,5 +1,5 @@
 import { Route, Routes, useLocation } from "react-router-dom"
-import { AnimatePresence, motion } from "framer-motion"
+import { AnimatePresence, motion, MotionConfig } from "framer-motion"
 import { Toaster } from "sonner"
 import Navbar from "./components/Navbar"
 import Footer from "./components/Footer"
@@ -8,11 +8,15 @@ import ListingDetail from "./pages/ListingDetail"
 import Wishlist from "./pages/Wishlist"
 import { WishlistProvider } from "./context/WishlistContext"
 import { SearchProvider } from "./context/SearchContext"
+import { SessionProvider } from "./context/SessionContext"
 
 export default function App() {
   const location = useLocation()
 
   return (
+    // "user" turns movement off for people who asked their device for less of it
+    <MotionConfig reducedMotion="user">
+    <SessionProvider>
     <WishlistProvider>
       <SearchProvider>
         <div className="flex min-h-screen flex-col">
@@ -39,5 +43,7 @@ export default function App() {
         </div>
       </SearchProvider>
     </WishlistProvider>
+    </SessionProvider>
+    </MotionConfig>
   )
 }

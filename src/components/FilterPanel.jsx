@@ -11,8 +11,12 @@ import { Separator } from "./ui/separator"
 import { useSearch } from "../context/SearchContext"
 import { formatPrice } from "../lib/utils"
 
-export default function FilterPanel({ open, onOpenChange }) {
+export default function FilterPanel({ open, onOpenChange, prices }) {
   const { filters, updateFilter, resetFilters } = useSearch()
+  // Whole hundreds around the real prices, so that the slider can reach all of them
+  const lowest = Math.floor((prices?.lowest ?? 0) / 100) * 100
+  const highest = Math.max(Math.ceil((prices?.highest ?? 0) / 100) * 100, lowest + 100)
+  const priceRange = filters.priceRange || [lowest, highest]
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -29,15 +33,14 @@ export default function FilterPanel({ open, onOpenChange }) {
             <div className="mb-4 flex items-center justify-between">
               <h3 className="font-semibold">Price range</h3>
               <span className="text-sm text-gray-500">
-                {formatPrice(filters.priceRange[0])} –{" "}
-                {formatPrice(filters.priceRange[1])}
+                {formatPrice(priceRange[0])} – {formatPrice(priceRange[1])}
               </span>
             </div>
             <Slider
-              min={0}
-              max={10000}
+              min={lowest}
+              max={highest}
               step={100}
-              value={filters.priceRange}
+              value={priceRange}
               onValueChange={(value) => updateFilter("priceRange", value)}
             />
           </div>
@@ -75,7 +78,7 @@ export default function FilterPanel({ open, onOpenChange }) {
             <h3 className="mb-3 font-semibold">Sort by</h3>
             <div className="grid gap-2">
               {[
-                { id: "featured", label: "Featured" },
+                { id: "featured", label: "Newest first" },
                 { id: "price-asc", label: "Price: low to high" },
                 { id: "price-desc", label: "Price: high to low" },
                 { id: "rating", label: "Top rated" },

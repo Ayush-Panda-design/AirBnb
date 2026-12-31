@@ -31,8 +31,8 @@ export default function Hero({ onOpenSearch }) {
           transition={{ delay: 0.8 }}
           className="mx-auto mt-4 max-w-xl text-base text-white/75 sm:text-lg"
         >
-          Browse handpicked stays with cinematic cards, smart filters, and a
-          booking experience that feels like the real Airbnb.
+          Browse stays with cinematic cards and smart filters, and book them in
+          a few clicks.
         </motion.p>
 
         <motion.div
