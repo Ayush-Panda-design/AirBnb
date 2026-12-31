@@ -1,49 +1,41 @@
-import * as React from "react"
 import { Slot } from "@radix-ui/react-slot"
 import { cva } from "class-variance-authority"
+import { LoaderCircle } from "lucide-react"
 import { cn } from "../../lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-semibold transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-airbnb/40 disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
+  "inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-control font-semibold transition-[background-color,border-color,color,transform,box-shadow] duration-200 active:scale-[0.98] disabled:pointer-events-none disabled:opacity-50 aria-busy:pointer-events-none",
   {
     variants: {
       variant: {
-        default:
-          "bg-airbnb text-white shadow hover:bg-airbnb-dark",
-        secondary:
-          "bg-gray-100 text-gray-900 hover:bg-gray-200",
-        outline:
-          "border border-gray-300 bg-white hover:bg-gray-50 hover:border-gray-800",
-        ghost: "hover:bg-gray-100",
-        gradient:
-          "bg-gradient-to-r from-[#e61e4d] via-airbnb to-[#bd1e59] text-white shadow-lg hover:opacity-95",
+        primary: "bg-primary text-on-primary hover:bg-primary-strong",
+        // On photos and dark surfaces
+        light: "bg-marigold text-night hover:bg-marigold-light",
+        outline: "border border-field text-ink hover:border-accent hover:bg-tint",
+        "outline-dark": "border border-white/45 text-white hover:border-white hover:bg-white/10",
+        ghost: "text-ink hover:bg-tint",
+        link: "text-accent underline decoration-accent/35 underline-offset-4 hover:decoration-accent",
       },
       size: {
-        default: "h-10 px-4 py-2",
-        sm: "h-9 rounded-md px-3",
-        lg: "h-12 rounded-lg px-8 text-base",
-        icon: "h-10 w-10",
+        sm: "h-10 px-4 text-sm",
+        md: "h-11 px-5 text-[0.9375rem]",
+        lg: "h-13 px-7 text-base",
+        icon: "size-11",
+        text: "min-h-11 px-0 text-[0.9375rem]",
       },
     },
-    defaultVariants: {
-      variant: "default",
-      size: "default",
-    },
+    defaultVariants: { variant: "primary", size: "md" },
   },
 )
 
-export function Button({
-  className,
-  variant,
-  size,
-  asChild = false,
-  ...props
-}) {
-  const Comp = asChild ? Slot : "button"
+// "isLoading" keeps the button's width, and tells screen readers that it is busy
+export function Button({ className, variant, size, asChild = false, isLoading = false, children, ...props }) {
+  const classes = cn(buttonVariants({ variant, size }), className)
+  if (asChild) return <Slot className={classes} {...props}>{children}</Slot>
   return (
-    <Comp
-      className={cn(buttonVariants({ variant, size, className }))}
-      {...props}
-    />
+    <button type="button" className={classes} aria-busy={isLoading || undefined} {...props}>
+      {isLoading && <LoaderCircle className="size-4 animate-spin" aria-hidden="true" />}
+      {children}
+    </button>
   )
 }

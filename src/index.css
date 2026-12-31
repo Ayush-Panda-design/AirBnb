@@ -1,201 +1,464 @@
 @import "tailwindcss";
 
+/* The look of Wanderlust: deep water at dusk, and the warm light of a window that is on.
+   The backend's pages use the same values, in public/css/tokens.css over there. */
 @theme {
-  --color-airbnb: #ff385c;
-  --color-airbnb-dark: #e31c5f;
-  --color-airbnb-hover: #d90b63;
-  --font-sans: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
-    Roboto, sans-serif;
-  --animate-spotlight: spotlight 2s ease 0.75s 1 forwards;
+  /* These change with the theme. The dark ones are below. */
+  --color-surface: #fff; /* the page */
+  --color-raised: #fff; /* what lies on top of it: windows, menus, the booking panel */
+  --color-mist: #f3f6f5; /* quiet areas */
+  --color-tint: #e6f0ee; /* what the mouse is on, and chips */
+  --color-ink: #10201f;
+  --color-muted: #5a6b69;
+  --color-line: #dce4e2;
+  --color-field: #849491; /* borders of things you can fill in, dark enough to find them */
+  --color-accent: #0c4a48; /* links, icons, focus */
+  --color-primary: #0c4a48; /* the main button, and whatever is chosen */
+  --color-primary-strong: #083937;
+  --color-on-primary: #fff;
+  --color-notice: #fdf3dd;
+  --color-heart: #d9364f;
+  --color-danger: #b3261e;
+  --color-toast: #062b2a;
+  --color-shimmer: #e8eeec;
+  --color-shimmer-light: rgb(255 255 255 / 0.75);
+  --color-drawing: #0c4a48; /* the lines of the illustrations */
+  --color-drawing-window: #e6f0ee;
+  --color-drawing-paper: #fff;
+  --color-logo: #0c4a48;
+  --color-logo-line: #fff;
+
+  /* These never change: photos and dark areas look the same at any time */
+  --color-night: #10201f; /* text on marigold and on white buttons over photos */
+  --color-lagoon: #0c4a48;
+  --color-lagoon-deep: #062b2a;
+  /* Marigold is the light: stars, highlights, and buttons on photos and dark areas */
+  --color-marigold: #f2a516;
+  --color-marigold-light: #ffbf47;
+
+  --font-sans: "Figtree", "Segoe UI", system-ui, sans-serif;
+  /* Only for headings: it has no rupee sign */
+  --font-display: "Marcellus", "Palatino Linotype", Georgia, serif;
+
+  --radius-control: 10px;
+  --radius-photo: 14px;
+  --radius-panel: 18px;
+
+  --shadow-float: 0 1px 2px rgb(16 32 31 / 0.06), 0 10px 28px -8px rgb(16 32 31 / 0.18);
+  --shadow-panel: 0 2px 6px rgb(16 32 31 / 0.06), 0 24px 60px -16px rgb(16 32 31 / 0.32);
+
+  --ease-settle: cubic-bezier(0.22, 1, 0.36, 1); /* quick start, soft landing */
+
+  --breakpoint-xs: 26rem;
+  --breakpoint-3xl: 110rem;
+
+  --animate-fade: fade 0.25s ease both;
+  --animate-rise: rise 0.7s var(--ease-settle) both;
+  --animate-pop: pop 0.45s var(--ease-settle);
+  --animate-drop: drop 0.22s var(--ease-settle) both;
+  --animate-line: line 1.1s var(--ease-settle) both;
+  --animate-roll-in: roll-in 0.38s var(--ease-settle) both;
+  --animate-roll-out: roll-out 0.38s var(--ease-settle) both;
+  --animate-ripple: ripple 0.6s var(--ease-settle) both;
+  --animate-ready: ready 1.1s var(--ease-settle);
 }
 
-@keyframes spotlight {
-  0% {
-    opacity: 0;
-    transform: translate(-72%, -62%) scale(0.5);
-  }
-  100% {
-    opacity: 1;
-    transform: translate(-50%, -40%) scale(1);
-  }
+:root {
+  --header-height: 4.5rem;
+  --focus: var(--color-accent);
+  color-scheme: light;
 }
 
+/* At night the lights are on, so everything you can press is marigold. index.html sets
+   data-theme before the first paint, and lib/theme.js changes it. */
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-surface: #0b1a1a;
+  --color-raised: #132929;
+  --color-mist: #112424;
+  --color-tint: #1b3b3a;
+  --color-ink: #e8f0ee;
+  --color-muted: #9fb3b0;
+  --color-line: #25403f;
+  --color-field: #65807d;
+  --color-accent: #86cdc4;
+  --color-primary: #f2a516;
+  --color-primary-strong: #ffbf47;
+  --color-on-primary: #10201f;
+  --color-notice: #33280f;
+  --color-heart: #ff5c77;
+  --color-danger: #ff9d94;
+  --color-toast: #1b3b3a;
+  --color-shimmer: #1a3130;
+  --color-shimmer-light: rgb(255 255 255 / 0.07);
+  --color-drawing: #8fcfc7;
+  --color-drawing-window: #173a39;
+  --color-drawing-paper: #0f2525;
+  --color-logo: #fff;
+  --color-logo-line: #0c4a48;
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.3), 0 10px 28px -8px rgb(0 0 0 / 0.6);
+  --shadow-panel: 0 2px 6px rgb(0 0 0 / 0.3), 0 24px 60px -16px rgb(0 0 0 / 0.8);
+}
+
+/* On photos and dark areas, whatever the theme is */
+.on-dark {
+  --focus: var(--color-marigold);
+  --color-logo: #fff;
+  --color-logo-line: #0c4a48;
+}
+/* A menu or a search bar on top of such an area */
+.on-surface {
+  --focus: var(--color-accent);
+}
+
+@keyframes fade {
+  from { opacity: 0; }
+}
+@keyframes fade-away {
+  to { opacity: 0; }
+}
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes drop {
+  from { opacity: 0; transform: translateY(-8px) scale(0.965); }
+}
+@keyframes pop {
+  0% { transform: scale(0.7); }
+  55% { transform: scale(1.22); }
+  100% { transform: scale(1); }
+}
+@keyframes ring {
+  from { opacity: 0.9; transform: scale(0.5); }
+  to { opacity: 0; transform: scale(1.7); }
+}
+@keyframes line {
+  from { transform: translateY(105%); }
+}
+/* A number or a date makes room for the next one. --roll is where the new one comes from. */
+@keyframes roll-in {
+  from { opacity: 0; transform: translateY(var(--roll, 100%)); }
+}
+@keyframes roll-out {
+  to { opacity: 0; transform: translateY(calc(var(--roll, 100%) * -1)); }
+}
+@keyframes ripple {
+  from { opacity: 0.9; }
+  to { opacity: 0; transform: scale(1.55); }
+}
+/* A button that can be pressed from now on lights up once */
+@keyframes ready {
+  35% { box-shadow: 0 0 0 4px var(--color-surface), 0 0 0 7px var(--color-marigold), 0 10px 36px 2px rgb(242 165 22 / 0.5); }
+}
+@keyframes sheet-in {
+  from { transform: translate(var(--sheet-x, 0), var(--sheet-y, 0)); }
+}
+@keyframes sheet-out {
+  to { transform: translate(var(--sheet-x, 0), var(--sheet-y, 0)); }
+}
 @keyframes shimmer {
-  from {
-    background-position: 100% 0;
+  from { background-position: 160% 0; }
+  to { background-position: -60% 0; }
+}
+@keyframes glide {
+  from { translate: 6% 0; }
+  to { translate: -6% 0; }
+}
+@keyframes turn {
+  from { rotate: -70deg; }
+}
+@keyframes glow {
+  50% { opacity: 0.55; }
+}
+
+@layer base {
+  html {
+    scroll-padding-top: calc(var(--header-height) + 1rem);
+    -webkit-text-size-adjust: 100%;
   }
-  to {
-    background-position: -100% 0;
+
+  body {
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--color-ink);
+    background: var(--color-surface);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1, h2, h3 { text-wrap: balance; }
+  p { text-wrap: pretty; }
+
+  button, summary, label, select, [role="button"] { cursor: pointer; }
+  :disabled { cursor: not-allowed; }
+
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+
+  ::selection { background: var(--color-marigold); color: var(--color-night); }
+}
+
+/* The type system. Every heading on the site is one of these. */
+@utility type-opening {
+  font-family: var(--font-display);
+  font-size: clamp(2.875rem, min(1.2rem + 6.2vw, 13.5svh), 7.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.022em;
+}
+/* The names of the places on the trip, so large that the longest one just fits in */
+@utility type-place {
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, min(9svh, 12.4vw), 6rem);
+  letter-spacing: -0.02em;
+  @media (min-width: 60rem) {
+    font-size: clamp(3.5rem, min(16svh, 7.2vw), 9rem);
   }
 }
-
-@keyframes fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
+@utility type-page {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 1.6rem + 1.7vw, 3rem);
+  line-height: 1.12;
+  letter-spacing: -0.006em;
+}
+@utility type-section {
+  font-family: var(--font-display);
+  font-size: clamp(1.625rem, 1.4rem + 0.95vw, 2.25rem);
+  line-height: 1.18;
+}
+@utility type-title {
+  font-family: var(--font-display);
+  font-size: 1.375rem;
+  line-height: 1.25;
+}
+@utility type-price {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
-@keyframes fade-out {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+/* The widest that content gets, with the space beside it */
+@utility shell {
+  width: 100%;
+  max-width: 100rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 0.6rem + 2.8vw, 4rem);
 }
 
-@keyframes zoom-in-95 {
-  from {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.95);
-  }
-  to {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
+/* The shape of the window that the logo, the categories and the drawings share: half a circle
+   on top. That is 40% of the height, for something that is four wide and five high. */
+@utility arch {
+  border-radius: 50% 50% var(--radius-photo) var(--radius-photo) / 40% 40% var(--radius-photo) var(--radius-photo);
 }
 
-@keyframes zoom-out-95 {
-  from {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1);
-  }
-  to {
-    opacity: 0;
-    transform: translate(-50%, -50%) scale(0.95);
-  }
-}
-
-* {
-  box-sizing: border-box;
-}
-
-html {
-  scroll-behavior: smooth;
-}
-
-body {
-  margin: 0;
-  font-family: var(--font-sans);
-  color: #222222;
-  background: #ffffff;
-  -webkit-font-smoothing: antialiased;
-}
-
-button,
-input {
-  font-family: inherit;
-}
-
-::-webkit-scrollbar {
-  height: 6px;
-  width: 8px;
-}
-
-::-webkit-scrollbar-thumb {
-  background: #dddddd;
-  border-radius: 999px;
-}
-
-.no-scrollbar::-webkit-scrollbar {
-  display: none;
-}
-
-.no-scrollbar {
-  -ms-overflow-style: none;
+@utility no-scrollbar {
   scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
 }
 
-.line-clamp-1 {
-  overflow: hidden;
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 1;
+@layer components {
+  /* Something that is still loading */
+  .skeleton {
+    background:
+      linear-gradient(100deg, transparent 35%, var(--color-shimmer-light) 50%, transparent 65%) 160% 0 / 55% 100% no-repeat,
+      var(--color-shimmer);
+    animation: shimmer 1.5s linear infinite;
+  }
+
+  /* Fades in when it scrolls into view. Reveal.jsx sets data-seen. */
+  .reveal {
+    opacity: 0;
+    transform: translateY(22px);
+    transition: opacity 0.7s var(--ease-settle), transform 0.7s var(--ease-settle);
+    transition-delay: calc(var(--step, 0) * 70ms);
+  }
+  .reveal[data-seen] {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* Radix keeps a closing dialog on the page until these have finished */
+  .dialog-backdrop[data-state="open"] { animation: fade 0.25s ease both; }
+  .dialog-backdrop[data-state="closed"] { animation: fade-away 0.2s ease both; }
+  .dialog-center[data-state="open"] { animation: drop 0.3s var(--ease-settle) both; }
+  .dialog-center[data-state="closed"] { animation: fade-away 0.18s ease both; }
+  .dialog-sheet { --sheet-y: 100%; }
+  .dialog-sheet[data-state="open"] { animation: sheet-in 0.42s var(--ease-settle) both; }
+  .dialog-sheet[data-state="closed"] { animation: sheet-out 0.24s ease-in both; }
+  @media (min-width: 40rem) {
+    .dialog-sheet { --sheet-x: 100%; --sheet-y: 0; }
+  }
+
+  /* The most important button of a page. A light follows the mouse across it, see
+     components/ui/lantern.js. It stays dim enough to read the words. */
+  .lantern { position: relative; overflow: hidden; isolation: isolate; }
+  .lantern::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: var(--x, 50%);
+    top: var(--y, 50%);
+    width: 15rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(255 191 71 / 0.36), rgb(255 191 71 / 0.16) 40%, transparent 70%);
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.3);
+    transition: opacity 0.35s ease, transform 0.6s var(--ease-settle);
+  }
+  [data-theme="dark"] .lantern::before {
+    background: radial-gradient(circle, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.2) 40%, transparent 70%);
+  }
+  .lantern:hover::before, .lantern:focus-visible::before { opacity: 1; transform: translate(-50%, -50%); }
+  .lantern:active::before { transform: translate(-50%, -50%) scale(1.7); }
+
+  .lantern-light::before { background: radial-gradient(circle, rgb(255 255 255 / 0.6), rgb(255 255 255 / 0.2) 40%, transparent 70%); }
+
+  /* The lights on the world map go on from west to east, and the pictures of "How it works" play
+     once. Reveal.jsx sets data-seen on both. */
+  .light, .story-pop, .story-rise, .story-stamp, .story-fill {
+    transition: opacity 0.6s ease var(--delay, 0s), scale 0.6s var(--ease-settle) var(--delay, 0s), translate 0.6s var(--ease-settle) var(--delay, 0s), rotate 0.6s var(--ease-settle) var(--delay, 0s);
+  }
+  .lights:not([data-seen]) .light { opacity: 0; scale: 0.2; }
+  .story:not([data-seen]) .story-fill { scale: 0 1; }
+  .story:not([data-seen]) .story-pop { opacity: 0; scale: 0.3; }
+  .story:not([data-seen]) .story-rise { opacity: 0; translate: 0 12px; }
+  .story-stamp { rotate: 7deg; }
+  .story:not([data-seen]) .story-stamp { opacity: 0; scale: 1.7; rotate: -8deg; }
+
+  /* The photos in a row move a little against it, where the browser can do that by itself */
+  @supports (animation-timeline: view(inline)) {
+    .glide {
+      width: 116%;
+      max-width: none;
+      left: -8%;
+      animation: glide linear both;
+      animation-timeline: view(inline);
+    }
+  }
+
+  /* Two ends on one track */
+  .field-line { box-shadow: inset 0 0 0 1px var(--color-field); }
+  .field-line:focus-within { box-shadow: inset 0 0 0 2px var(--color-accent); }
 }
 
-.animate-spotlight {
-  animation: var(--animate-spotlight);
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
 }
 
-/* Something that is still loading */
-.skeleton {
-  background: #eeeeef linear-gradient(100deg, transparent 30%, #f8f8f9 50%, transparent 70%) 100% 0 / 200% 100%;
-  animation: shimmer 1.6s linear infinite;
+/* Moving to another page fades instead of blinking (index.html turns that on for the backend's
+   pages, too). A photo that you open grows into its place on the next page: see lib/morph.js. */
+::view-transition-old(root),
+::view-transition-new(root) { animation-duration: 0.28s; }
+::view-transition-group(stay-photo) {
+  animation-duration: 0.5s;
+  animation-timing-function: var(--ease-settle);
 }
+::view-transition-old(stay-photo),
+::view-transition-new(stay-photo) { height: 100%; object-fit: cover; }
 
 @media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
   }
+  .reveal { opacity: 1; transform: none; }
+  .glide { animation: none !important; }
+  .skeleton { background-image: none; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}
 
-  .skeleton {
-    background-image: none;
+/* The photo that a card grows into, see lib/morph.js */
+:root:not([data-morph]) .stay-photo { view-transition-name: stay-photo; }
+
+/* A photo that comes a little closer, and follows the mouse, see components/ui/tilt.js */
+.look-around {
+  transition: opacity 0.5s, scale 0.9s var(--ease-settle), translate 0.6s ease-out;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .group:hover .look-around {
+    scale: 1.07;
+    translate: calc(var(--tilt-x, 0) * -2.5%) calc(var(--tilt-y, 0) * -2.5%);
   }
 }
 
-.animate-in {
-  animation-fill-mode: both;
+/* With "reveal": the children come one after the other instead of all at once */
+.steps { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .steps > * {
+    opacity: 0;
+    translate: 0 1rem;
+    transition: opacity 0.6s var(--ease-settle), translate 0.6s var(--ease-settle), background-color 0.3s, border-color 0.3s;
+  }
+  .steps[data-seen] > * { opacity: 1; translate: none; }
+  .steps[data-seen] > :nth-child(2) { transition-delay: 90ms, 90ms, 0s, 0s; }
+  .steps[data-seen] > :nth-child(3) { transition-delay: 180ms, 180ms, 0s, 0s; }
+  .steps[data-seen] > :nth-child(4) { transition-delay: 270ms, 270ms, 0s, 0s; }
+  .steps .steps-grow { scale: 0.7; transition: scale 0.8s var(--ease-settle) 0.1s, opacity 0.6s, translate 0.6s; }
+  .steps[data-seen] .steps-grow { scale: 1; }
+
+  /* The star of the postcard, once */
+  .turn-once { transform-box: fill-box; transform-origin: center; }
+  [data-seen] > svg .turn-once { animation: turn-once 1.1s var(--ease-settle) 0.35s backwards; }
+
+  /* Text that appears line after line */
+  .reveal-lines {
+    transform: none;
+    opacity: 1;
+    mask: linear-gradient(#000 60%, transparent) 0 100% / 100% 260% no-repeat;
+    transition: mask-position 1.3s ease-out;
+    transition-delay: calc(var(--step, 0) * 90ms);
+  }
+  .reveal-lines[data-seen] { transform: none; mask-position: 0 0; }
+
+  /* The photos of a stay, when its page opens */
+  .gallery-open { animation: gallery-open 1.1s cubic-bezier(0.65, 0, 0.2, 1) both; }
+  .gallery-open img { animation: come-closer 1.4s var(--ease-settle) both; }
+  .gallery-waits, .gallery-waits img { animation-play-state: paused; }
+  .gallery-rise { animation: rise 0.7s var(--ease-settle) both; animation-delay: calc(var(--step, 0) * 110ms + 180ms); }
+
+  /* They step back a little when the page moves on */
+  @supports (animation-timeline: view()) {
+    @media (min-width: 48rem) {
+      .recede { animation: recede linear both; animation-timeline: view(); animation-range: exit 10% exit 100%; }
+    }
+  }
+}
+@keyframes turn-once { from { transform: rotate(-150deg) scale(0.2); opacity: 0; } }
+@keyframes gallery-open { from { clip-path: inset(16% 24% 16% 24% round 1.5rem); } to { clip-path: inset(0 round 0); } }
+@keyframes come-closer { from { transform: scale(1.12); } }
+@keyframes recede { to { transform: scale(0.94); } }
+
+/* Cards that lean towards the mouse, see components/ui/tilt.js. Their photo moves the other way,
+   so it looks further away than the frame. */
+.tilt {
+  transform: perspective(60rem) rotateY(calc(var(--tilt-x, 0) * 7deg)) rotateX(calc(var(--tilt-y, 0) * -6deg));
+  transition: transform 0.35s ease-out, box-shadow 0.5s var(--ease-settle), translate 0.5s var(--ease-settle);
+}
+.tilt-photo {
+  transform: translate(calc(var(--tilt-x, 0) * -14px), calc(var(--tilt-y, 0) * -14px));
+  transition: transform 0.35s ease-out;
+}
+.tilt-shine {
+  background: radial-gradient(18rem circle at calc(50% + var(--tilt-x, 0) * 100%) calc(50% + var(--tilt-y, 0) * 100%), rgb(255 236 200 / 0.24), transparent 70%);
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.tilt:is(:hover, :focus-visible) { translate: 0 -0.5rem; box-shadow: var(--shadow-panel); }
+.tilt:hover .tilt-shine { opacity: 1; }
+.tilt:active { translate: 0 -0.125rem; }
+@media (prefers-reduced-motion: reduce) {
+  .tilt, .tilt-photo { transform: none; translate: none !important; }
 }
 
-.animate-out {
-  animation-fill-mode: both;
-}
-
-.fade-in-0 {
-  animation-name: fade-in;
-  animation-duration: 150ms;
-}
-
-.fade-out-0 {
-  animation-name: fade-out;
-  animation-duration: 150ms;
-}
-
-.zoom-in-95 {
-  animation-name: zoom-in-95;
-  animation-duration: 200ms;
-}
-
-.zoom-out-95 {
-  animation-name: zoom-out-95;
-  animation-duration: 150ms;
-}
-
-.data-\[state\=open\]\:animate-in[data-state="open"] {
-  animation-fill-mode: both;
-}
-
-.data-\[state\=closed\]\:animate-out[data-state="closed"] {
-  animation-fill-mode: both;
-}
-
-.data-\[state\=open\]\:fade-in-0[data-state="open"] {
-  animation-name: fade-in;
-  animation-duration: 150ms;
-}
-
-.data-\[state\=closed\]\:fade-out-0[data-state="closed"] {
-  animation-name: fade-out;
-  animation-duration: 150ms;
-}
-
-.data-\[state\=open\]\:zoom-in-95[data-state="open"] {
-  animation-name: zoom-in-95;
-  animation-duration: 200ms;
-}
-
-.data-\[state\=closed\]\:zoom-out-95[data-state="closed"] {
-  animation-name: zoom-out-95;
-  animation-duration: 150ms;
+/* The dark side of a place on the trip, behind its name and the header */
+.scene-shade {
+  background:
+    linear-gradient(180deg, rgb(var(--shade) / 0.6), transparent 22%),
+    linear-gradient(15deg, rgb(var(--shade) / 0.88), rgb(var(--shade) / 0.5) 24%, transparent 50%);
 }

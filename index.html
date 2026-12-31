@@ -2,12 +2,63 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🏠</text></svg>" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Wanderlust | Vacation rentals, cabins, beach houses & more</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Wanderlust | Beach houses, cabins, castles and city stays</title>
+    <meta
+      name="description"
+      content="Find a beach house, cabin, castle or city apartment, see which nights are free, and book it with the person who hosts it."
+    />
+    <meta name="theme-color" content="#ffffff" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <style>
+      /* Moving to and from the backend's pages fades instead of blinking. The browser decides about
+         that as soon as the first stylesheet is there, so it can't wait in src/index.css. */
+      @media (prefers-reduced-motion: no-preference) {
+        @view-transition {
+          navigation: auto;
+        }
+      }
+    </style>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Circular:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <!-- The backend's pages use exactly the same address, so browsers only load the letters once -->
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Figtree:wght@400..700&family=Marcellus&display=swap"
+    />
+    <script>
+      // Runs before anything shows, so that a dark page never starts with a white flash, and the
+      // first photo is already loading while the app starts. See src/lib/theme.js and
+      // src/components/home/LivingPhoto.jsx.
+      ;(function () {
+        var theme = null
+        try {
+          theme = localStorage.getItem("wanderlust-theme")
+        } catch (error) {}
+        var isDark = theme ? theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches
+        document.documentElement.dataset.theme = isDark ? "dark" : "light"
+
+        if (location.pathname !== "/") return
+        function preload(media, files) {
+          var link = document.createElement("link")
+          link.rel = "preload"
+          link.as = "image"
+          link.type = "image/avif"
+          link.media = media
+          link.imageSizes = "100vw"
+          link.imageSrcset = files
+            .map(function (file) {
+              return "/media/village-" + file + ".avif " + file.replace("tall-", "") + "w"
+            })
+            .join(", ")
+          link.fetchPriority = "high"
+          document.head.append(link)
+        }
+        preload("(max-aspect-ratio: 3/4)", ["tall-720", "tall-1080"])
+        preload("not all and (max-aspect-ratio: 3/4)", ["1280", "1920", "2800"])
+      })()
+    </script>
   </head>
   <body>
     <div id="root"></div>

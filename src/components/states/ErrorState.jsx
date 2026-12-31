@@ -1,14 +1,15 @@
-import { CloudOff, RefreshCw } from "lucide-react"
+import { RefreshCw } from "lucide-react"
 import EmptyState from "./EmptyState"
+import { Bridge } from "./Illustrations"
 import { Button } from "../ui/button"
 
-// Says that something couldn't be loaded. "onRetry" asks the server again.
-export default function ErrorState({ title, error, onRetry, icon = CloudOff, compact, children }) {
+// Says what couldn't be loaded and why, in the words of the server. "onRetry" asks it again.
+export default function ErrorState({ title, error, onRetry, picture = Bridge, children, ...props }) {
   return (
-    <EmptyState icon={icon} title={title} text={error.message} compact={compact} role="alert">
+    <EmptyState picture={picture} title={title} text={error.message} role="alert" {...props}>
       {onRetry && (
-        <Button variant="gradient" onClick={onRetry}>
-          <RefreshCw className="h-4 w-4" />
+        <Button onClick={onRetry}>
+          <RefreshCw className="size-4" aria-hidden="true" />
           Try again
         </Button>
       )}
